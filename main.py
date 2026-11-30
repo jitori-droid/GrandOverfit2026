@@ -15,8 +15,16 @@ from torch.utils.data import Dataset, DataLoader
 import numpy as np
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support
 
-#for visualization of our model's performance
-from tqdm import tqdm
-import wandb
-
 import os
+
+if (os.name == "nt"):
+    test_path = ".\\Test_Train\\test.csv"
+    train_path = ".\\Test_Train\\train.csv"
+elif (os.name == "posix"):
+    test_path = "./Test_Train/test.csv"
+    train_path = "./Test_Train/train.csv"
+
+train_set = datasets.load_dataset("csv", data_files = train_path)
+test_set = datasets.load_dataset("csv", data_files = test_path)
+
+print(train_set["train"][45])
