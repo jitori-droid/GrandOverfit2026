@@ -15,6 +15,9 @@ from torch.utils.data import Dataset, DataLoader
 import numpy as np
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support
 
+import tqdm
+import wandb
+
 import os
 
 if (os.name == "nt"):
@@ -25,6 +28,22 @@ elif (os.name == "posix"):
     train_path = "./Test_Train/train.csv"
 
 train_set = datasets.load_dataset("csv", data_files = train_path)
-test_set = datasets.load_dataset("csv", data_files = test_path)
+test_set = datasets.load_dataset("csv", data_files = {"test": test_path})
 
-print(train_set["train"][45])
+train_set = train_set["train"]
+test_set = test_set["test"]
+
+roberta_model = RobertaForSequenceClassification.from_pretrained('roberta-base')
+roberta_tokenizer = RobertaTokenizerFast.from_pretrained('roberta-base', max_length = 512)
+
+len_w = lambda x: len(x.split())
+
+
+def tokenizer(batched_text):
+    return roberta_tokenizer(batched_text['text'], padding = True, truncation = True)
+
+train_set = train_set.map(tokenizer, batched = True, batch_size = len(train_set))
+test_set = test_set.map(tokenizer, batched = True, batch_size = len(test_set))
+
+print(train_set[1])
+
