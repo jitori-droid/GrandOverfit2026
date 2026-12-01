@@ -28,6 +28,7 @@ elif (os.name == "posix"):
 
 og_data = datasets.load_dataset("csv", data_files=og_path)["train"]
 og_data = og_data.train_test_split(test_size = 0.2, shuffle = True, seed = 40)
+og_data = og_data.rename_column("toxic","labels")
 test_set = og_data["test"]
 train_set = og_data["train"]
 
@@ -42,8 +43,8 @@ def tokenizer(batched_text):
 train_set = train_set.map(tokenizer, batched = True, batch_size = len(train_set))
 test_set = test_set.map(tokenizer, batched = True, batch_size = len(test_set))
 
-train_set.set_format('torch', columns = ['input_ids', 'attention_mask', 'toxic'])
-test_set.set_format('torch', columns = ['input_ids', 'attention_mask', 'toxic'])
+train_set.set_format('torch', columns = ['input_ids', 'attention_mask', 'labels'])
+test_set.set_format('torch', columns = ['input_ids', 'attention_mask', 'labels'])
 
 def compute_metrics(pred):
     labels = pred.label_ids
@@ -80,11 +81,11 @@ trainer = Trainer(
     model=roberta_model,
     args=training_args,
     compute_metrics=compute_metrics,
-    train_dataset=train_data,
-    eval_dataset=test_data
+    train_dataset=train_set,
+    eval_dataset=test_set
 )
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 device
 
-trainer,train()
+trainer.train()
 trainer.evaluate()
