@@ -14,27 +14,27 @@ import torch
 from torch.utils.data import Dataset, DataLoader
 import numpy as np
 from sklearn.metrics import accuracy_score, precision_recall_fscore_support
-from sklearn.model_selection import train_test_split
 
 import tqdm
 import wandb
 
 import os
+import csv
 
 if (os.name == "nt"):
-    train_path = ".\\Test_Train\\train.csv"
+    og_path = ".\\Test_Train\\og_data.csv"
 elif (os.name == "posix"):
-    train_path = "./Test_Train/train.csv"
+    og_path = "./Test_Train/og_data.csv"
 
-train_data = datasets.load_dataset("csv", data_files = train_path)["train"]
-train_set = train_data[:111999]
-test_set = train_data[112000:]
+og_data = datasets.load_dataset("csv", data_files=og_path)["train"]
+og_data = og_data.train_test_split(test_size = 0.2, shuffle = True, seed = 40)
+test_set = og_data["test"]
+train_set = og_data["train"]
+
+print(train_set, test_set)
 
 roberta_model = RobertaForSequenceClassification.from_pretrained('roberta-base')
 roberta_tokenizer = RobertaTokenizerFast.from_pretrained('roberta-base', max_length = 512)
-
-len_w = lambda x: len(x.split())
-
 
 def tokenizer(batched_text):
     return roberta_tokenizer(batched_text['text'], padding = True, truncation = True)
@@ -45,5 +45,46 @@ test_set = test_set.map(tokenizer, batched = True, batch_size = len(test_set))
 train_set.set_format('torch', columns = ['input_ids', 'attention_mask', 'toxic'])
 test_set.set_format('torch', columns = ['input_ids', 'attention_mask', 'toxic'])
 
-print(test_set[2])
+def compute_metrics(pred):
+    labels = pred.label_ids
+    preds = pred.predictions.argmax(-1)
+    precision, recall, f1, _ = precision_recall_fscore_support(labels, preds, average='binary')
+    acc = accuracy_score(labels, preds)
+    return {
+        'accuracy': acc,
+        'f1': f1,
+        'precision': precision,
+        'recall': recall
+    }
 
+training_args = TrainingArguments(
+    output_dir = "./Ignore/result",
+    num_train_epochs=3,
+    per_device_train_batch_size = 4,
+    gradient_accumulation_steps = 16,
+    per_device_eval_batch_size= 8,
+    save_strategy="epoch",
+    evaluation_strategy = "epoch",
+    disable_tqdm = False, 
+    load_best_model_at_end=True,
+    warmup_steps=500,
+    weight_decay=0.01,
+    logging_steps = 8,
+    fp16 = True,
+    logging_dir='./Ignore/logs',
+    dataloader_num_workers = 0,
+    run_name = "toxic_roberta"
+)
+
+trainer = Trainer(
+    model=roberta_model,
+    args=training_args,
+    compute_metrics=compute_metrics,
+    train_dataset=train_data,
+    eval_dataset=test_data
+)
+device = 'cuda' if torch.cuda.is_available() else 'cpu'
+device
+
+trainer,train()
+trainer.evaluate()
