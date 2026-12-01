@@ -45,5 +45,5 @@ def tokenizer(batched_text):
 train_set = train_set.map(tokenizer, batched = True, batch_size = len(train_set))
 test_set = test_set.map(tokenizer, batched = True, batch_size = len(test_set))
 
-print(train_set[1])
+print(test_set[2])
 
