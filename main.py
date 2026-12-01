@@ -45,5 +45,5 @@ test_set = test_set.map(tokenizer, batched = True, batch_size = len(test_set))
 train_set.set_format('torch', columns = ['input_ids', 'attention_mask', 'toxic'])
 test_set.set_format('torch', columns = ['input_ids', 'attention_mask', 'toxic'])
 
-print(train_set[1])
+print(test_set[2])
 
