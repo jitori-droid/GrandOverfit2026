@@ -80,7 +80,7 @@ trainer = Trainer(
     args=training_args,
     compute_metrics=compute_metrics,
     train_dataset=train_set,
-    eval_dataset=test_set
+    eval_dataset=train_set,
 )
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 device
