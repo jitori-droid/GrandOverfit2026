@@ -64,14 +64,14 @@ training_args = TrainingArguments(
     gradient_accumulation_steps = 16,
     per_device_eval_batch_size= 8,
     save_strategy="epoch",
-    evaluation_strategy = "epoch",
+    eval_strategy = "epoch",
     disable_tqdm = False, 
     load_best_model_at_end=True,
     warmup_steps=500,
     weight_decay=0.01,
     logging_steps = 8,
     fp16 = True,
-    logging_dir='./Ignore/logs',
+#    logging_dir='./Ignore/logs',
     dataloader_num_workers = 0,
     run_name = "toxic_roberta"
 )
