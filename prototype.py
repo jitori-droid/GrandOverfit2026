@@ -88,3 +88,4 @@ device
 trainer.train()
 trainer.evaluate()
 trainer.save_model("model/r1")
+roberta_tokenizer.save_pretrained("model/r1tokenizer")
