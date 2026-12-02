@@ -23,8 +23,16 @@ import csv
 
 if (os.name == "nt"):
     og_path = ".\\Test_Train\\og_data.csv"
+    model_path = ".\\model\\r1"
+    tokenizer_path = ".\\model\\r1tokenizer"
+    model2_path = ".\\model\\r2"
+    tokenizer2_path = ".\\model\\r2tokenizer"
 elif (os.name == "posix"):
     og_path = "./Test_Train/og_data.csv"
+    model_path = "./model/r1"
+    tokenizer_path = "./model/r1tokenizer"
+    model2_path = "./model/r2"
+    tokenizer2_path = "./model/r2tokenizer"
 
 og_data = datasets.load_dataset("csv", data_files=og_path)["train"]
 og_data = og_data.train_test_split(test_size = 0.9999, shuffle = True, seed = 40)
@@ -87,5 +95,5 @@ device
 
 trainer.train()
 trainer.evaluate()
-trainer.save_model("model/r1")
-roberta_tokenizer.save_pretrained("model/r1tokenizer")
+trainer.save_model(model_path)
+roberta_tokenizer.save_pretrained(tokenizer_path)
