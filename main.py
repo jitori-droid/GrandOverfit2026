@@ -28,7 +28,7 @@ elif (os.name == "posix"):
     tokenizer2_path = "./model/r2tokenizer"
 
 og_data = datasets.load_dataset("csv", data_files=og_path)["train"]
-og_data = og_data.train_test_split(test_size = 0.2, shuffle = True, seed = 40)
+og_data = og_data.train_test_split(test_size = 0.5, shuffle = True, seed = 40)
 og_data = og_data.rename_column("toxic","labels")
 test_set = og_data["test"]
 train_set = og_data["train"]
